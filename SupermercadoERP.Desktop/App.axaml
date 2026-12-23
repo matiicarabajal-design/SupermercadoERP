@@ -1,0 +1,66 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="SupermercadoERP.Desktop.App"
+             RequestedThemeVariant="Light">
+    <Application.Styles>
+        <FluentTheme />
+    </Application.Styles>
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <FontFamily x:Key="MonoFont">JetBrains Mono, Fira Code, DejaVu Sans Mono, monospace</FontFamily>
+
+            <ResourceDictionary.ThemeDictionaries>
+                <!-- Tema Claro: Papel cálido + Tinta + Verde Bosque -->
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="BgCanvas">#F4F3EF</SolidColorBrush>
+                    <SolidColorBrush x:Key="BgSurface">#FFFFFF</SolidColorBrush>
+                    <SolidColorBrush x:Key="BgSurfaceAlt">#F8F7F4</SolidColorBrush>
+                    <SolidColorBrush x:Key="BgRail">#1B1B19</SolidColorBrush>
+                    <SolidColorBrush x:Key="BgRailItem">#262623</SolidColorBrush>
+                    <SolidColorBrush x:Key="BorderSubtle">#E5E2DC</SolidColorBrush>
+                    <SolidColorBrush x:Key="BorderStrong">#D1CCC2</SolidColorBrush>
+                    <SolidColorBrush x:Key="TextPrimary">#1A1918</SolidColorBrush>
+                    <SolidColorBrush x:Key="TextSecondary">#57534E</SolidColorBrush>
+                    <SolidColorBrush x:Key="TextMuted">#78716C</SolidColorBrush>
+                    <SolidColorBrush x:Key="AccentPrimary">#0F4C3A</SolidColorBrush>
+                    <SolidColorBrush x:Key="AccentSecondary">#C2410C</SolidColorBrush>
+                    <SolidColorBrush x:Key="SuccessBg">#ECFDF5</SolidColorBrush>
+                    <SolidColorBrush x:Key="SuccessText">#065F46</SolidColorBrush>
+                    <SolidColorBrush x:Key="DangerBg">#FEE2E2</SolidColorBrush>
+                    <SolidColorBrush x:Key="DangerText">#DC2626</SolidColorBrush>
+                    <SolidColorBrush x:Key="WarnBg">#FFFBEB</SolidColorBrush>
+                    <SolidColorBrush x:Key="WarnBorder">#FDE68A</SolidColorBrush>
+                    <SolidColorBrush x:Key="WarnText">#92400E</SolidColorBrush>
+                    <SolidColorBrush x:Key="KeycapBg">#E7E5E4</SolidColorBrush>
+                    <SolidColorBrush x:Key="KeycapBorder">#D6D3D1</SolidColorBrush>
+                </ResourceDictionary>
+
+                <!-- Tema Oscuro: Carbón cálido + Esmeralda -->
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="BgCanvas">#141413</SolidColorBrush>
+                    <SolidColorBrush x:Key="BgSurface">#1E1E1C</SolidColorBrush>
+                    <SolidColorBrush x:Key="BgSurfaceAlt">#262623</SolidColorBrush>
+                    <SolidColorBrush x:Key="BgRail">#0E0E0D</SolidColorBrush>
+                    <SolidColorBrush x:Key="BgRailItem">#1D1D1B</SolidColorBrush>
+                    <SolidColorBrush x:Key="BorderSubtle">#302F2B</SolidColorBrush>
+                    <SolidColorBrush x:Key="BorderStrong">#42403B</SolidColorBrush>
+                    <SolidColorBrush x:Key="TextPrimary">#F3F1EC</SolidColorBrush>
+                    <SolidColorBrush x:Key="TextSecondary">#A8A29E</SolidColorBrush>
+                    <SolidColorBrush x:Key="TextMuted">#78716C</SolidColorBrush>
+                    <SolidColorBrush x:Key="AccentPrimary">#10B981</SolidColorBrush>
+                    <SolidColorBrush x:Key="AccentSecondary">#EA580C</SolidColorBrush>
+                    <SolidColorBrush x:Key="SuccessBg">#064E3B</SolidColorBrush>
+                    <SolidColorBrush x:Key="SuccessText">#6EE7B7</SolidColorBrush>
+                    <SolidColorBrush x:Key="DangerBg">#450A0A</SolidColorBrush>
+                    <SolidColorBrush x:Key="DangerText">#FCA5A5</SolidColorBrush>
+                    <SolidColorBrush x:Key="WarnBg">#291806</SolidColorBrush>
+                    <SolidColorBrush x:Key="WarnBorder">#78350F</SolidColorBrush>
+                    <SolidColorBrush x:Key="WarnText">#FCD34D</SolidColorBrush>
+                    <SolidColorBrush x:Key="KeycapBg">#2E2D2A</SolidColorBrush>
+                    <SolidColorBrush x:Key="KeycapBorder">#44403C</SolidColorBrush>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
