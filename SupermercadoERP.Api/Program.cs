@@ -16,6 +16,10 @@ using SupermercadoERP.Infrastructure.Repositories;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
+builder.Services.AddHttpClient();
+builder.Services.AddScoped<SupermercadoERP.Api.Services.AfipService>();
+builder.Services.AddScoped<SupermercadoERP.Api.Services.AuditoriaService>();
+builder.Services.AddSingleton<SupermercadoERP.Api.Services.BackupService>();
 builder.Services.AddOpenApi();
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
@@ -59,6 +63,21 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.Use(async (ctx, next) =>
+{
+    var reqId = ctx.Request.Headers["X-Request-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString("N")[..12];
+    ctx.Response.Headers["X-Request-Id"] = reqId;
+    try
+    {
+        await next();
+    }
+    catch (Exception ex)
+    {
+        SupermercadoERP.Api.Services.FileLogService.Escribir("ERROR", reqId, $"{ctx.Request.Method} {ctx.Request.Path} -> {ex.Message}");
+        throw;
+    }
+});
 
 app.UseAuthentication();
 app.UseAuthorization();

@@ -1,0 +1,104 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Botones del Rail lateral -->
+    <Style Selector="Button.btn-rail">
+        <Setter Property="Background" Value="{DynamicResource BgRailItem}"/>
+        <Setter Property="Foreground" Value="#F3F1EC"/>
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="HorizontalContentAlignment" Value="Left"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="Padding" Value="10,8"/>
+        <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button.btn-rail:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BgRailItemHover}"/>
+    </Style>
+
+    <!-- Botones semánticos globales -->
+    <Style Selector="Button.btn-primary">
+        <Setter Property="Background" Value="{DynamicResource AccentPrimary}"/>
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button.btn-primary:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AccentPrimaryHover}"/>
+    </Style>
+
+    <Style Selector="Button.btn-secondary">
+        <Setter Property="Background" Value="{DynamicResource BtnSecondaryBg}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button.btn-secondary:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BtnSecondaryHover}"/>
+    </Style>
+
+    <Style Selector="Button.btn-danger">
+        <Setter Property="Background" Value="{DynamicResource DangerBg}"/>
+        <Setter Property="Foreground" Value="{DynamicResource DangerText}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+
+    <!-- Botón cerrar modal (✕) -->
+    <Style Selector="Button.btn-close">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextMuted}"/>
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="Padding" Value="8,4"/>
+        <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button.btn-close:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BtnSecondaryBg}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+    </Style>
+
+    <!-- Filas de tabla con hover sutil -->
+    <Style Selector="Border.table-row">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtle}"/>
+        <Setter Property="BorderThickness" Value="0,0,0,1"/>
+        <Setter Property="Padding" Value="6,6"/>
+    </Style>
+    <Style Selector="Border.table-row:pointerover">
+        <Setter Property="Background" Value="{DynamicResource RowHoverBg}"/>
+    </Style>
+
+    <!-- Badges de estado -->
+    <Style Selector="Border.badge">
+        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="Padding" Value="8,2"/>
+        <Setter Property="Background" Value="{DynamicResource BtnSecondaryBg}"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Border.badge-success">
+        <Setter Property="Background" Value="{DynamicResource SuccessBg}"/>
+    </Style>
+    <Style Selector="Border.badge-info">
+        <Setter Property="Background" Value="{DynamicResource InfoBg}"/>
+    </Style>
+    <Style Selector="Border.badge-warn">
+        <Setter Property="Background" Value="{DynamicResource WarnBg}"/>
+    </Style>
+    <Style Selector="Border.badge-danger">
+        <Setter Property="Background" Value="{DynamicResource DangerBg}"/>
+    </Style>
+
+    <!-- Inputs más consistentes -->
+    <Style Selector="TextBox">
+        <Setter Property="CornerRadius" Value="6"/>
+    </Style>
+    <Style Selector="ComboBox">
+        <Setter Property="CornerRadius" Value="6"/>
+    </Style>
+</Styles>

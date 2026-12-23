@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace SupermercadoERP.Desktop.Services;
 
-public class ApiService
+public partial class ApiService
 {
     private readonly HttpClient _http;
 

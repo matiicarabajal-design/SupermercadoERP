@@ -3,12 +3,70 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Net;
+using System.Runtime.InteropServices;
 using System.Text;
 
 namespace SupermercadoERP.Desktop.Services;
 
 public static class TicketService
 {
+    public static string ConstruirTextoTermico(
+        VentaDetalleDto venta, int ancho = 42, string nombreComercio = "SUPERMERCADO ERP")
+    {
+        var cultura = new CultureInfo("es-AR");
+        var sep = new string('-', ancho);
+        var sb = new StringBuilder();
+
+        string Centrar(string s)
+        {
+            s = s.Trim();
+            if (s.Length >= ancho) return s[..ancho];
+            var pad = (ancho - s.Length) / 2;
+            return new string(' ', pad) + s;
+        }
+
+        string LineaDosCol(string izq, string der)
+        {
+            var disp = ancho - der.Length - 1;
+            if (disp < 1) return (izq + " " + der)[..Math.Min(ancho, izq.Length + der.Length + 1)];
+            if (izq.Length > disp) izq = izq[..disp];
+            return izq + new string(' ', ancho - izq.Length - der.Length) + der;
+        }
+
+        sb.AppendLine(Centrar(nombreComercio));
+        sb.AppendLine(Centrar($"Comprobante #{venta.Id}"));
+        sb.AppendLine(Centrar($"{venta.CreadoEn.ToLocalTime():dd/MM/yyyy HH:mm:ss}"));
+        sb.AppendLine(Centrar($"Caja #{venta.CajaId} | Usuario #{venta.UsuarioId}"));
+
+        if (string.Equals(venta.Estado, "ANULADA", StringComparison.OrdinalIgnoreCase))
+            sb.AppendLine(Centrar("*** VENTA ANULADA ***"));
+
+        sb.AppendLine(sep);
+        foreach (var item in venta.Items)
+        {
+            var desc = item.Descripcion.Length > ancho ? item.Descripcion[..ancho] : item.Descripcion;
+            sb.AppendLine(desc);
+            var det = $"  {item.Cantidad:0.###} x {item.PrecioUnitario.ToString("C2", cultura)}";
+            var sub = item.Subtotal.ToString("C2", cultura);
+            sb.AppendLine(LineaDosCol(det, sub));
+        }
+
+        sb.AppendLine(sep);
+        sb.AppendLine(LineaDosCol("Subtotal", venta.Subtotal.ToString("C2", cultura)));
+        if (venta.Descuento > 0)
+            sb.AppendLine(LineaDosCol("Descuento", "-" + venta.Descuento.ToString("C2", cultura)));
+        sb.AppendLine(LineaDosCol("TOTAL", venta.Total.ToString("C2", cultura)));
+        sb.AppendLine(sep);
+
+        sb.AppendLine("Pagos:");
+        foreach (var pago in venta.Pagos)
+            sb.AppendLine(LineaDosCol("  " + pago.MedioPagoNombre, pago.Monto.ToString("C2", cultura)));
+
+        sb.AppendLine(sep);
+        sb.AppendLine(Centrar("Gracias por su compra"));
+        return sb.ToString();
+    }
+
     public static string GenerarYAbrirTicket(VentaDetalleDto venta, string nombreComercio = "SUPERMERCADO ERP")
     {
         var carpeta = Path.Combine(
@@ -21,12 +79,14 @@ public static class TicketService
         var html = ConstruirHtml(venta, nombreComercio);
         File.WriteAllText(archivo, html, Encoding.UTF8);
 
-        Process.Start(new ProcessStartInfo
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
         {
-            FileName = "xdg-open",
-            Arguments = archivo,
-            UseShellExecute = false
-        });
+            Process.Start(new ProcessStartInfo { FileName = archivo, UseShellExecute = true });
+        }
+        else
+        {
+            Process.Start(new ProcessStartInfo { FileName = "xdg-open", Arguments = archivo, UseShellExecute = false });
+        }
 
         return archivo;
     }
@@ -62,9 +122,7 @@ public static class TicketService
         sb.AppendLine($"<div class=\"center\">Caja #{venta.CajaId} | Usuario #{venta.UsuarioId}</div>");
 
         if (string.Equals(venta.Estado, "ANULADA", StringComparison.OrdinalIgnoreCase))
-        {
             sb.AppendLine("<div class=\"anulada\">*** VENTA ANULADA ***</div>");
-        }
 
         sb.AppendLine("<div class=\"line\"></div>");
         sb.AppendLine("<table>");
@@ -85,9 +143,7 @@ public static class TicketService
         sb.AppendLine("<table>");
         sb.AppendLine($"<tr><td>Subtotal</td><td class=\"right\">{venta.Subtotal.ToString("C2", cultura)}</td></tr>");
         if (venta.Descuento > 0)
-        {
             sb.AppendLine($"<tr><td>Descuento</td><td class=\"right\">-{venta.Descuento.ToString("C2", cultura)}</td></tr>");
-        }
         sb.AppendLine($"<tr class=\"bold\"><td>TOTAL</td><td class=\"right\">{venta.Total.ToString("C2", cultura)}</td></tr>");
         sb.AppendLine("</table>");
 

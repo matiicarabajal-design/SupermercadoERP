@@ -8,7 +8,11 @@ public record TerminalConfig(
     long SucursalId,
     short NumeroCaja,
     string Nombre,
-    string ApiUrl = "http://localhost:5254"
+    string ApiUrl = "http://localhost:5254",
+    string ImpresoraModo = "ARCHIVO",
+    string ImpresoraDestino = "",
+    int AnchoTicketChars = 42,
+    bool AbrirCajonAlCobrar = true
 );
 
 public static class TerminalConfigService
@@ -24,7 +28,11 @@ public static class TerminalConfigService
             SucursalId: 1,
             NumeroCaja: 1,
             Nombre: "Caja 1",
-            ApiUrl: "http://localhost:5254");
+            ApiUrl: "http://localhost:5254",
+            ImpresoraModo: "ARCHIVO",
+            ImpresoraDestino: "",
+            AnchoTicketChars: 42,
+            AbrirCajonAlCobrar: true);
 
         try
         {
@@ -46,11 +54,13 @@ public static class TerminalConfigService
             var normalizado = cfg with
             {
                 Nombre = string.IsNullOrWhiteSpace(cfg.Nombre) ? $"Caja {cfg.NumeroCaja}" : cfg.Nombre,
-                ApiUrl = string.IsNullOrWhiteSpace(cfg.ApiUrl) ? "http://localhost:5254" : cfg.ApiUrl.TrimEnd('/')
+                ApiUrl = NormalizarApiUrl(cfg.ApiUrl),
+                ImpresoraModo = string.IsNullOrWhiteSpace(cfg.ImpresoraModo) ? "ARCHIVO" : cfg.ImpresoraModo.Trim().ToUpperInvariant(),
+                ImpresoraDestino = cfg.ImpresoraDestino ?? "",
+                AnchoTicketChars = cfg.AnchoTicketChars <= 20 ? 42 : cfg.AnchoTicketChars
             };
 
-            // Si el archivo viejo no tenía ApiUrl, actualizarlo en disco
-            if (!contenido.Contains("ApiUrl", StringComparison.OrdinalIgnoreCase))
+            if (!contenido.Contains("ImpresoraModo", StringComparison.OrdinalIgnoreCase))
             {
                 var json = JsonSerializer.Serialize(normalizado, new JsonSerializerOptions { WriteIndented = true });
                 File.WriteAllText(RutaArchivo, json);
@@ -62,5 +72,15 @@ public static class TerminalConfigService
         {
             return defecto;
         }
+    }
+
+    private static string NormalizarApiUrl(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+            return "http://localhost:5254";
+        if (!Uri.TryCreate(url.Trim(), UriKind.Absolute, out var uri) ||
+            (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+            return "http://localhost:5254";
+        return uri.ToString().TrimEnd('/');
     }
 }

@@ -10,6 +10,10 @@
         Background="{DynamicResource BgCanvas}"
         WindowStartupLocation="CenterScreen">
 
+    <Window.KeyBindings>
+        <KeyBinding Gesture="Ctrl+B" Command="{Binding AlternarPanelIzquierdoCommand}"/>
+    </Window.KeyBindings>
+
     <Grid>
         <!-- Pantalla de Configuración Inicial (Primer Inicio) -->
         <Border IsVisible="{Binding RequiereSetup}"
@@ -103,19 +107,43 @@
         </Border>
 
         <!-- Pantalla de Punto de Venta (POS) -->
-        <Grid IsVisible="{Binding EstaAutenticado}" ColumnDefinitions="215,*">
+        <Grid IsVisible="{Binding EstaAutenticado}" ColumnDefinitions="Auto,*">
 
-            <!-- Barra lateral izquierda (Rail) -->
-            <Border Grid.Column="0" Background="{DynamicResource BgRail}" Padding="14,18">
-                <Grid RowDefinitions="Auto,*,Auto" RowSpacing="16">
-                    <!-- Marca y estado de caja -->
+            <!-- Barra lateral izquierda (Rail retraíble) -->
+            <Border Grid.Column="0"
+                    Width="{Binding AnchoPanelIzquierdo}"
+                    Background="{DynamicResource BgRail}"
+                    Padding="10,16">
+                <Border.Transitions>
+                    <Transitions>
+                        <DoubleTransition Property="Width" Duration="0:0:0.15"/>
+                    </Transitions>
+                </Border.Transitions>
+
+                <Grid RowDefinitions="Auto,*,Auto" RowSpacing="14">
+                    <!-- Marca, botón contraer y estado de caja -->
                     <StackPanel Grid.Row="0" Spacing="10">
-                        <StackPanel Spacing="2">
-                            <TextBlock Text="SUPERMERCADO" Foreground="#A8A29E" FontSize="10" FontWeight="SemiBold" LetterSpacing="1.5"/>
-                            <TextBlock Text="ERP · Punto de Venta" Foreground="#F3F1EC" FontSize="15" FontWeight="Bold"/>
-                        </StackPanel>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                            <StackPanel Grid.Column="0" Spacing="2" IsVisible="{Binding MostrarTextoPanelIzquierdo}">
+                                <TextBlock Text="SUPERMERCADO" Foreground="#A8A29E" FontSize="10" FontWeight="SemiBold" LetterSpacing="1.5"/>
+                                <TextBlock Text="ERP · Punto de Venta" Foreground="#F3F1EC" FontSize="15" FontWeight="Bold"/>
+                            </StackPanel>
 
-                        <Border Background="{DynamicResource BgRailItem}" CornerRadius="8" Padding="10,8">
+                            <Button Grid.Column="1"
+                                    Content="{Binding IconoTogglePanel}"
+                                    Command="{Binding AlternarPanelIzquierdoCommand}"
+                                    ToolTip.Tip="{Binding TooltipTogglePanel}"
+                                    Width="32" Height="32"
+                                    HorizontalAlignment="Center"
+                                    HorizontalContentAlignment="Center"
+                                    VerticalContentAlignment="Center"
+                                    Background="{DynamicResource BgRailItem}" Foreground="#F3F1EC"
+                                    FontSize="14" FontWeight="Bold" CornerRadius="6"/>
+                        </Grid>
+
+                        <!-- Estado de caja expandido -->
+                        <Border Background="{DynamicResource BgRailItem}" CornerRadius="8" Padding="10,8"
+                                IsVisible="{Binding MostrarTextoPanelIzquierdo}">
                             <StackPanel Spacing="6">
                                 <TextBlock Text="{Binding EstadoCajaTexto}" Foreground="#F3F1EC" FontSize="12" FontWeight="SemiBold"/>
                                 <Button Content="{Binding BotonCajaTexto}"
@@ -125,63 +153,117 @@
                                         FontSize="11" FontWeight="SemiBold" CornerRadius="5" Padding="8,5"/>
                             </StackPanel>
                         </Border>
+
+                        <!-- Botón de caja compacto -->
+                        <Button Command="{Binding AlternarPanelCajaCommand}"
+                                IsVisible="{Binding PanelIzquierdoColapsado}"
+                                ToolTip.Tip="{Binding EstadoCajaTexto}"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                Background="{DynamicResource AccentPrimary}" Foreground="White"
+                                CornerRadius="6" Padding="0,8">
+                            <PathIcon Data="{StaticResource IconCash}" Width="16" Height="16" Foreground="White"/>
+                        </Button>
                     </StackPanel>
 
                     <!-- Navegación -->
                     <ScrollViewer Grid.Row="1">
                         <StackPanel Spacing="6">
-                            <TextBlock Text="OPERACIÓN" Foreground="#78716C" FontSize="10" FontWeight="SemiBold" LetterSpacing="1" Margin="4,4,0,2"/>
+                            <TextBlock Text="OPERACIÓN" IsVisible="{Binding MostrarTextoPanelIzquierdo}"
+                                       Foreground="{DynamicResource TextMuted}" FontSize="10" FontWeight="SemiBold" LetterSpacing="1" Margin="4,4,0,2"/>
 
-                            <Button Content="  Ventas e Historial"
-                                    Command="{Binding AbrirPanelVentasCommand}"
+                            <Button Command="{Binding AbrirPanelVentasCommand}"
+                                    ToolTip.Tip="Ventas e Historial"
                                     HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
-                                    Background="{DynamicResource BgRailItem}" Foreground="#F3F1EC"
-                                    FontSize="12" CornerRadius="6" Padding="10,8"/>
+                                    Classes="btn-rail">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <PathIcon Data="{StaticResource IconReceipt}" Width="15" Height="15" Foreground="#E7E5E4"/>
+                                    <TextBlock Text="Ventas e Historial" IsVisible="{Binding MostrarTextoPanelIzquierdo}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
 
-                            <Button Content="  Control de Stock"
-                                    Command="{Binding AbrirPanelStockCommand}"
+                            <Button Command="{Binding AbrirPanelStockCommand}"
+                                    ToolTip.Tip="Control de Stock"
                                     HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
-                                    Background="{DynamicResource BgRailItem}" Foreground="#F3F1EC"
-                                    FontSize="12" CornerRadius="6" Padding="10,8"/>
+                                    Classes="btn-rail">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <PathIcon Data="{StaticResource IconBox}" Width="15" Height="15" Foreground="#E7E5E4"/>
+                                    <TextBlock Text="Control de Stock" IsVisible="{Binding MostrarTextoPanelIzquierdo}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
 
-                            <Button Content="  Clientes y Cta. Cte."
-                                    Command="{Binding AbrirPanelClientesCommand}"
+                            <Button Command="{Binding AbrirPanelClientesCommand}"
+                                    ToolTip.Tip="Clientes y Cta. Cte."
                                     HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
-                                    Background="{DynamicResource BgRailItem}" Foreground="#F3F1EC"
-                                    FontSize="12" CornerRadius="6" Padding="10,8"/>
+                                    Classes="btn-rail">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <PathIcon Data="{StaticResource IconUsers}" Width="15" Height="15" Foreground="#E7E5E4"/>
+                                    <TextBlock Text="Clientes y Cta. Cte." IsVisible="{Binding MostrarTextoPanelIzquierdo}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
 
                             <StackPanel Spacing="6" IsVisible="{Binding EsAdmin}" Margin="0,10,0,0">
-                                <TextBlock Text="ADMINISTRACIÓN" Foreground="#78716C" FontSize="10" FontWeight="SemiBold" LetterSpacing="1" Margin="4,0,0,2"/>
+                                <TextBlock Text="ADMINISTRACIÓN" IsVisible="{Binding MostrarTextoPanelIzquierdo}"
+                                           Foreground="{DynamicResource TextMuted}" FontSize="10" FontWeight="SemiBold" LetterSpacing="1" Margin="4,0,0,2"/>
 
-                                <Button Content="  Productos"
-                                        Command="{Binding AbrirPanelProductosCommand}"
+                                <Button Command="{Binding AbrirPanelProductosCommand}"
+                                        ToolTip.Tip="Productos"
                                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
-                                        Background="{DynamicResource BgRailItem}" Foreground="#F3F1EC"
-                                        FontSize="12" CornerRadius="6" Padding="10,8"/>
+                                        Classes="btn-rail">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <PathIcon Data="{StaticResource IconTag}" Width="15" Height="15" Foreground="#E7E5E4"/>
+                                        <TextBlock Text="Productos" IsVisible="{Binding MostrarTextoPanelIzquierdo}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
 
-                                <Button Content="  Categorías"
-                                        Command="{Binding AbrirPanelCategoriasCommand}"
+                                <Button Command="{Binding AbrirPanelCategoriasCommand}"
+                                        ToolTip.Tip="Categorías"
                                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
-                                        Background="{DynamicResource BgRailItem}" Foreground="#F3F1EC"
-                                        FontSize="12" CornerRadius="6" Padding="10,8"/>
+                                        Classes="btn-rail">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <PathIcon Data="{StaticResource IconLayers}" Width="15" Height="15" Foreground="#E7E5E4"/>
+                                        <TextBlock Text="Categorías" IsVisible="{Binding MostrarTextoPanelIzquierdo}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
 
-                                <Button Content="  Compras y Proveedores"
-                                        Command="{Binding AbrirPanelComprasCommand}"
+                                <Button Command="{Binding AbrirPanelComprasCommand}"
+                                        ToolTip.Tip="Compras y Proveedores"
                                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
-                                        Background="{DynamicResource BgRailItem}" Foreground="#F3F1EC"
-                                        FontSize="12" CornerRadius="6" Padding="10,8"/>
+                                        Classes="btn-rail">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <PathIcon Data="{StaticResource IconTruck}" Width="15" Height="15" Foreground="#E7E5E4"/>
+                                        <TextBlock Text="Compras y Proveedores" IsVisible="{Binding MostrarTextoPanelIzquierdo}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
 
-                                <Button Content="{Binding TextoBotonReportes}"
-                                        Command="{Binding AbrirPanelReportesCommand}"
+                                <Button Command="{Binding AbrirPanelReportesCommand}"
+                                        ToolTip.Tip="{Binding TextoBotonReportes}"
                                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
-                                        Background="{DynamicResource BgRailItem}" Foreground="#F3F1EC"
-                                        FontSize="12" CornerRadius="6" Padding="10,8"/>
+                                        Classes="btn-rail">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <PathIcon Data="{StaticResource IconChart}" Width="15" Height="15" Foreground="#E7E5E4"/>
+                                        <TextBlock Text="{Binding TextoBotonReportes}" IsVisible="{Binding MostrarTextoPanelIzquierdo}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
 
-                                <Button Content="  Usuarios y Roles"
-                                        Command="{Binding AbrirPanelUsuariosCommand}"
+                                <Button Command="{Binding AbrirPanelUsuariosCommand}"
+                                        ToolTip.Tip="Usuarios y Roles"
                                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
-                                        Background="{DynamicResource BgRailItem}" Foreground="#F3F1EC"
-                                        FontSize="12" CornerRadius="6" Padding="10,8"/>
+                                        Classes="btn-rail">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <PathIcon Data="{StaticResource IconShield}" Width="15" Height="15" Foreground="#E7E5E4"/>
+                                        <TextBlock Text="Usuarios y Roles" IsVisible="{Binding MostrarTextoPanelIzquierdo}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+
+                                <Button Command="{Binding AbrirPanelFiscalCommand}"
+                                        ToolTip.Tip="Facturación AFIP / ARCA"
+                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                        Classes="btn-rail">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <PathIcon Data="{StaticResource IconLandmark}" Width="15" Height="15" Foreground="#E7E5E4"/>
+                                        <TextBlock Text="Facturación AFIP" IsVisible="{Binding MostrarTextoPanelIzquierdo}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
                             </StackPanel>
                         </StackPanel>
                     </ScrollViewer>
@@ -190,13 +272,18 @@
                     <StackPanel Grid.Row="2" Spacing="8">
                         <Border BorderBrush="#2E2D2A" BorderThickness="0,1,0,0" Padding="0,10,0,0">
                             <StackPanel Spacing="8">
-                                <Button Content="{Binding TextoTema}"
-                                        Command="{Binding AlternarTemaCommand}"
+                                <Button Command="{Binding AlternarTemaCommand}"
+                                        ToolTip.Tip="{Binding TextoTema}"
                                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                                         Background="{DynamicResource BgRailItem}" Foreground="#E7E5E4"
-                                        FontSize="11" CornerRadius="6" Padding="8,6"/>
+                                        FontSize="11" CornerRadius="6" Padding="8,6">
+                                    <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                                        <PathIcon Data="{StaticResource IconTheme}" Width="14" Height="14" Foreground="#E7E5E4"/>
+                                        <TextBlock Text="{Binding TextoTema}" IsVisible="{Binding MostrarTextoPanelIzquierdo}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
 
-                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6" IsVisible="{Binding MostrarTextoPanelIzquierdo}">
                                     <TextBlock Grid.Column="0" Text="{Binding UsuarioLogueado}"
                                                Foreground="#A8A29E" FontSize="11"
                                                VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
@@ -206,6 +293,15 @@
                                             FontSize="11" FontWeight="SemiBold"
                                             CornerRadius="5" Padding="10,4"/>
                                 </Grid>
+
+                                <Button IsVisible="{Binding PanelIzquierdoColapsado}"
+                                        Command="{Binding CerrarSesionCommand}"
+                                        ToolTip.Tip="Cerrar sesión"
+                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                        Background="#450A0A" Foreground="#FCA5A5"
+                                        CornerRadius="5" Padding="0,7">
+                                    <PathIcon Data="{StaticResource IconPower}" Width="15" Height="15" Foreground="#FCA5A5"/>
+                                </Button>
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -291,7 +387,7 @@
                                                                 CommandParameter="{Binding}"
                                                                 Width="28" Height="28" Padding="0"
                                                                 HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                                                                Background="#E2E8F0" Foreground="{DynamicResource TextPrimary}" CornerRadius="4"/>
+                                                                Background="{DynamicResource BtnSecondaryBg}" Foreground="{DynamicResource TextPrimary}" CornerRadius="4"/>
                                                         <TextBlock Text="{Binding Cantidad, StringFormat='{}{0:0.###}'}"
                                                                    Width="32" TextAlignment="Center" VerticalAlignment="Center"
                                                                    Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold"/>
@@ -300,7 +396,7 @@
                                                                 CommandParameter="{Binding}"
                                                                 Width="28" Height="28" Padding="0"
                                                                 HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                                                                Background="#E2E8F0" Foreground="{DynamicResource TextPrimary}" CornerRadius="4"/>
+                                                                Background="{DynamicResource BtnSecondaryBg}" Foreground="{DynamicResource TextPrimary}" CornerRadius="4"/>
                                                     </StackPanel>
 
                                                     <TextBlock Grid.Column="2" Text="{Binding PrecioUnitario, StringFormat='${0:N2}'}"
@@ -393,7 +489,7 @@
                                                 Command="{Binding RefrescarClientesPosCommand}"
                                                 Height="32" Width="32" Padding="0"
                                                 HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                                                Background="#E2E8F0" Foreground="{DynamicResource TextPrimary}" CornerRadius="5"/>
+                                                Background="{DynamicResource BtnSecondaryBg}" Foreground="{DynamicResource TextPrimary}" CornerRadius="5"/>
                                     </Grid>
                                 </StackPanel>
 
@@ -406,7 +502,7 @@
                                                  Height="32" VerticalContentAlignment="Center"/>
                                         <Button Grid.Column="1" Content="+ Pago"
                                                 Command="{Binding AgregarPagoParcialCommand}"
-                                                Background="#475569" Foreground="White"
+                                                Background="{DynamicResource AccentPrimary}" Foreground="White"
                                                 Height="32" Padding="10,0" FontSize="11" FontWeight="SemiBold"
                                                 CornerRadius="6" VerticalContentAlignment="Center"/>
                                     </Grid>
@@ -471,7 +567,7 @@
                                     HorizontalContentAlignment="Center"
                                     VerticalContentAlignment="Center"
                                     Height="34"
-                                    Background="#334155" Foreground="White"
+                                    Background="{DynamicResource AccentPrimary}" Foreground="White"
                                     FontSize="12" FontWeight="SemiBold"
                                     CornerRadius="6"/>
                         </StackPanel>
@@ -501,7 +597,7 @@
                             <TextBlock Text="Compras y Proveedores" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
                             <Button Grid.Column="1" Content="✕"
                                     Command="{Binding CerrarPanelComprasCommand}"
-                                    Background="Transparent" Foreground="{DynamicResource TextMuted}" Padding="6,2"/>
+                                    Classes="btn-close"/>
                         </Grid>
 
                         <TabControl Grid.Row="1">
@@ -660,7 +756,7 @@
                                                                             <Button Content="✎"
                                                                                     Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).EditarProveedorCommand}"
                                                                                     CommandParameter="{Binding}"
-                                                                                    Background="#E2E8F0" Foreground="{DynamicResource TextPrimary}"
+                                                                                    Background="{DynamicResource BtnSecondaryBg}" Foreground="{DynamicResource TextPrimary}"
                                                                                     Padding="6,2" FontSize="11" CornerRadius="4"/>
                                                                             <Button Content="✕"
                                                                                     Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).EliminarProveedorCommand}"
@@ -683,7 +779,7 @@
                                                     <TextBlock Text="{Binding TituloFormProveedor}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
                                                     <Button Grid.Column="1" Content="Nuevo"
                                                             Command="{Binding NuevoProveedorCommand}"
-                                                            Background="#E2E8F0" Foreground="{DynamicResource TextPrimary}"
+                                                            Background="{DynamicResource BtnSecondaryBg}" Foreground="{DynamicResource TextPrimary}"
                                                             FontSize="11" Padding="8,4" CornerRadius="4"/>
                                                 </Grid>
 
@@ -733,7 +829,7 @@
             <!-- Panel modal de Reportes -->
             <Border Grid.ColumnSpan="2"
                     IsVisible="{Binding MostrarPanelReportes}"
-                    Background="#66000000">
+                    Background="{DynamicResource ModalOverlayBg}">
                 <Border Width="1050" Height="620" Padding="22"
                         Background="{DynamicResource BgSurface}" CornerRadius="12"
                         BoxShadow="0 8 28 0 #33000000"
@@ -743,7 +839,7 @@
                             <TextBlock Text="Reportes, Alertas y Reposición" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
                             <Button Grid.Column="1" Content="✕"
                                     Command="{Binding CerrarPanelReportesCommand}"
-                                    Background="Transparent" Foreground="{DynamicResource TextMuted}" Padding="6,2"/>
+                                    Classes="btn-close"/>
                         </Grid>
 
                         <TabControl Grid.Row="1" SelectedIndex="{Binding ReportesTabIndex}">
@@ -761,7 +857,7 @@
                                                 VerticalContentAlignment="Center"/>
                                         <Button Grid.Column="3" Content="Exportar CSV"
                                                 Command="{Binding ExportarReportesCsvCommand}"
-                                                Background="#E2E8F0" Foreground="{DynamicResource TextPrimary}"
+                                                Background="{DynamicResource BtnSecondaryBg}" Foreground="{DynamicResource TextPrimary}"
                                                 Height="32" Padding="14,0" CornerRadius="6"
                                                 FontSize="12" FontWeight="SemiBold"
                                                 VerticalContentAlignment="Center"/>
@@ -778,7 +874,7 @@
                                                             <TextBlock Text="TOTAL VENDIDO" FontSize="10" Foreground="{DynamicResource TextMuted}"/>
                                                             <TextBlock Text="{Binding ResumenDiario.TotalVendido, StringFormat='${0:N2}', FallbackValue='$0.00'}"
                                                                        FontFamily="{StaticResource MonoFont}"
-                                                                       FontSize="18" FontWeight="Bold" Foreground="#16A34A"/>
+                                                                       FontSize="18" FontWeight="Bold" Foreground="{DynamicResource SuccessText}"/>
                                                         </StackPanel>
                                                         <StackPanel Grid.Column="1" Spacing="2">
                                                             <TextBlock Text="COMPLETADAS" FontSize="10" Foreground="{DynamicResource TextMuted}"/>
@@ -835,7 +931,7 @@
                                                     <ItemsControl ItemsSource="{Binding StockBajo}">
                                                         <ItemsControl.ItemTemplate>
                                                             <DataTemplate x:DataType="svc:StockBajoDto">
-                                                                <Border BorderBrush="#FEF3C7" BorderThickness="0,0,0,1" Padding="4,7">
+                                                                <Border BorderBrush="{DynamicResource WarnBorder}" BorderThickness="0,0,0,1" Padding="4,7">
                                                                     <Grid ColumnDefinitions="*,70,70" ColumnSpacing="6">
                                                                         <TextBlock Grid.Column="0" Text="{Binding Descripcion}" FontSize="12" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
                                                                         <TextBlock Grid.Column="1" Text="{Binding CantidadActual, StringFormat='{}{0:0.###}'}" FontFamily="{StaticResource MonoFont}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource DangerText}" HorizontalAlignment="Right"/>
@@ -879,12 +975,12 @@
                                             <Button Grid.Column="2" Content="Actualizar"
                                                     Command="{Binding CargarStockBajoReposicionCommand}"
                                                     Height="32" Padding="12,0" FontSize="12"
-                                                    Background="#E2E8F0" Foreground="{DynamicResource TextPrimary}" CornerRadius="6"/>
+                                                    Background="{DynamicResource BtnSecondaryBg}" Foreground="{DynamicResource TextPrimary}" CornerRadius="6"/>
 
                                             <Button Grid.Column="4" Content="Exportar Pedido CSV"
                                                     Command="{Binding ExportarPedidoReposicionCsvCommand}"
                                                     Height="32" Padding="12,0" FontSize="12" FontWeight="SemiBold"
-                                                    Background="#E2E8F0" Foreground="{DynamicResource TextPrimary}" CornerRadius="6"/>
+                                                    Background="{DynamicResource BtnSecondaryBg}" Foreground="{DynamicResource TextPrimary}" CornerRadius="6"/>
 
                                             <Button Grid.Column="5" Content="Cargar en Compras"
                                                     Command="{Binding CargarReposicionEnComprasCommand}"
@@ -944,7 +1040,7 @@
 
             <Border Grid.ColumnSpan="2"
                     IsVisible="{Binding MostrarPanelUsuarios}"
-                    Background="#66000000">
+                    Background="{DynamicResource ModalOverlayBg}">
                 <Border Width="760" Height="490" Padding="24"
                         Background="{DynamicResource BgSurface}" CornerRadius="12"
                         BoxShadow="0 8 28 0 #33000000"
@@ -954,7 +1050,7 @@
                             <TextBlock Text="Gestión de Usuarios" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
                             <Button Grid.Column="1" Content="✕"
                                     Command="{Binding CerrarPanelUsuariosCommand}"
-                                    Background="Transparent" Foreground="{DynamicResource TextMuted}" Padding="6,2"/>
+                                    Classes="btn-close"/>
                         </Grid>
 
                         <Grid Grid.Row="1" ColumnDefinitions="*,270" ColumnSpacing="16">
@@ -983,7 +1079,7 @@
                                                             <Button Grid.Column="4" Content="✎"
                                                                     Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).EditarUsuarioCommand}"
                                                                     CommandParameter="{Binding}"
-                                                                    Background="#E2E8F0" Foreground="{DynamicResource TextPrimary}"
+                                                                    Background="{DynamicResource BtnSecondaryBg}" Foreground="{DynamicResource TextPrimary}"
                                                                     Padding="6,2" FontSize="11" CornerRadius="4" HorizontalAlignment="Right"/>
                                                         </Grid>
                                                     </Border>
@@ -1000,7 +1096,7 @@
                                         <TextBlock Text="{Binding TituloFormUsuario}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
                                         <Button Grid.Column="1" Content="Nuevo"
                                                 Command="{Binding NuevoUsuarioCommand}"
-                                                Background="#E2E8F0" Foreground="{DynamicResource TextPrimary}"
+                                                Background="{DynamicResource BtnSecondaryBg}" Foreground="{DynamicResource TextPrimary}"
                                                 FontSize="11" Padding="8,4" CornerRadius="4"/>
                                     </Grid>
 
@@ -1047,7 +1143,7 @@
             <!-- Panel modal de Gestión de Caja -->
             <Border Grid.ColumnSpan="2"
                     IsVisible="{Binding MostrarPanelCaja}"
-                    Background="#66000000">
+                    Background="{DynamicResource ModalOverlayBg}">
                 <Border Width="980" Height="620" Padding="24"
                         Background="{DynamicResource BgSurface}" CornerRadius="12"
                         BoxShadow="0 8 28 0 #33000000"
@@ -1057,7 +1153,7 @@
                             <TextBlock Text="Gestión de Caja, Movimientos y Arqueo" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
                             <Button Grid.Column="1" Content="✕"
                                     Command="{Binding CerrarPanelCajaCommand}"
-                                    Background="Transparent" Foreground="{DynamicResource TextMuted}" Padding="6,2"/>
+                                    Classes="btn-close"/>
                         </Grid>
 
                         <TabControl Grid.Row="1">
@@ -1099,7 +1195,7 @@
                                                     HorizontalContentAlignment="Center"
                                                     VerticalContentAlignment="Center"
                                                     Height="40"
-                                                    Background="#DC2626" Foreground="White"
+                                                    Background="{DynamicResource DangerSolidBg}" Foreground="White"
                                                     FontWeight="SemiBold" CornerRadius="6"/>
                                         </StackPanel>
 
@@ -1117,7 +1213,7 @@
                                                 <Button Grid.Column="1" Content="Actualizar"
                                                         Command="{Binding RefrescarArqueoActualCommand}"
                                                         Height="28" Padding="10,0" FontSize="11"
-                                                        Background="#E2E8F0" Foreground="{DynamicResource TextPrimary}" CornerRadius="5"/>
+                                                        Background="{DynamicResource BtnSecondaryBg}" Foreground="{DynamicResource TextPrimary}" CornerRadius="5"/>
                                             </Grid>
 
                                             <TextBlock Text="Abrí la caja para ver el detalle en vivo de ventas, devoluciones y movimientos."
@@ -1257,7 +1353,7 @@
                                                 <Button Grid.Column="1" Content="Actualizar"
                                                         Command="{Binding CargarHistorialCajasCommand}"
                                                         Height="26" Padding="10,0" FontSize="11"
-                                                        Background="#E2E8F0" Foreground="{DynamicResource TextPrimary}" CornerRadius="5"/>
+                                                        Background="{DynamicResource BtnSecondaryBg}" Foreground="{DynamicResource TextPrimary}" CornerRadius="5"/>
                                             </Grid>
 
                                             <Grid Grid.Row="1" ColumnDefinitions="*,*,Auto" ColumnSpacing="4" IsVisible="{Binding EsAdmin}">
@@ -1292,7 +1388,7 @@
                                                                     <Button Grid.Column="4" Content="Ver"
                                                                             Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SeleccionarCajaArqueoCommand}"
                                                                             CommandParameter="{Binding}"
-                                                                            Background="#E2E8F0" Foreground="{DynamicResource TextPrimary}"
+                                                                            Background="{DynamicResource BtnSecondaryBg}" Foreground="{DynamicResource TextPrimary}"
                                                                             Padding="6,2" FontSize="10" CornerRadius="4"/>
                                                                 </Grid>
                                                             </Border>
@@ -1435,7 +1531,7 @@
             <!-- Panel modal de Gestión de Categorías -->
             <Border Grid.ColumnSpan="2"
                     IsVisible="{Binding MostrarPanelCategorias}"
-                    Background="#66000000">
+                    Background="{DynamicResource ModalOverlayBg}">
                 <Border Width="680" Height="460" Padding="24"
                         Background="{DynamicResource BgSurface}" CornerRadius="12"
                         BoxShadow="0 8 28 0 #33000000"
@@ -1445,7 +1541,7 @@
                             <TextBlock Text="Gestión de Categorías" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
                             <Button Grid.Column="1" Content="✕"
                                     Command="{Binding CerrarPanelCategoriasCommand}"
-                                    Background="Transparent" Foreground="{DynamicResource TextMuted}" Padding="6,2"/>
+                                    Classes="btn-close"/>
                         </Grid>
 
                         <Grid Grid.Row="1" ColumnDefinitions="*,250" ColumnSpacing="16">
@@ -1471,7 +1567,7 @@
                                                                 <Button Content="✎"
                                                                         Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).EditarCategoriaCommand}"
                                                                         CommandParameter="{Binding}"
-                                                                        Background="#E2E8F0" Foreground="{DynamicResource TextPrimary}"
+                                                                        Background="{DynamicResource BtnSecondaryBg}" Foreground="{DynamicResource TextPrimary}"
                                                                         Padding="6,2" FontSize="11" CornerRadius="4"/>
                                                                 <Button Content="✕"
                                                                         Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).EliminarCategoriaCommand}"
@@ -1494,7 +1590,7 @@
                                         <TextBlock Text="{Binding TituloFormCategoria}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
                                         <Button Grid.Column="1" Content="Nueva"
                                                 Command="{Binding NuevaCategoriaCommand}"
-                                                Background="#E2E8F0" Foreground="{DynamicResource TextPrimary}"
+                                                Background="{DynamicResource BtnSecondaryBg}" Foreground="{DynamicResource TextPrimary}"
                                                 FontSize="11" Padding="8,4" CornerRadius="4"/>
                                     </Grid>
 
@@ -1526,7 +1622,7 @@
             <!-- Panel modal de Gestión de Productos -->
             <Border Grid.ColumnSpan="2"
                     IsVisible="{Binding MostrarPanelProductos}"
-                    Background="#66000000">
+                    Background="{DynamicResource ModalOverlayBg}">
                 <Border Width="960" Height="590" Padding="22"
                         Background="{DynamicResource BgSurface}" CornerRadius="12"
                         BoxShadow="0 8 28 0 #33000000"
@@ -1536,7 +1632,7 @@
                             <TextBlock Text="Gestión de Productos y Precios" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
                             <Button Grid.Column="1" Content="✕"
                                     Command="{Binding CerrarPanelProductosCommand}"
-                                    Background="Transparent" Foreground="{DynamicResource TextMuted}" Padding="6,2"/>
+                                    Classes="btn-close"/>
                         </Grid>
 
                         <TabControl Grid.Row="1">
@@ -1568,7 +1664,7 @@
                                                                             <Button Content="✎"
                                                                                     Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).EditarProductoCommand}"
                                                                                     CommandParameter="{Binding}"
-                                                                                    Background="#E2E8F0" Foreground="{DynamicResource TextPrimary}"
+                                                                                    Background="{DynamicResource BtnSecondaryBg}" Foreground="{DynamicResource TextPrimary}"
                                                                                     Padding="6,2" FontSize="11" CornerRadius="4"/>
                                                                             <Button Content="✕"
                                                                                     Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).EliminarProductoCommand}"
@@ -1591,7 +1687,7 @@
                                                     <TextBlock Text="{Binding TituloFormProducto}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
                                                     <Button Grid.Column="1" Content="Nuevo"
                                                             Command="{Binding NuevoProductoCommand}"
-                                                            Background="#E2E8F0" Foreground="{DynamicResource TextPrimary}"
+                                                            Background="{DynamicResource BtnSecondaryBg}" Foreground="{DynamicResource TextPrimary}"
                                                             FontSize="11" Padding="8,4" CornerRadius="4"/>
                                                 </Grid>
 
@@ -1718,7 +1814,7 @@
                                                 <Button Grid.Column="1" Content="Vista previa"
                                                         Command="{Binding PrevisualizarAjustePreciosCommand}"
                                                         Height="34" Padding="14,0"
-                                                        Background="#E2E8F0" Foreground="{DynamicResource TextPrimary}"
+                                                        Background="{DynamicResource BtnSecondaryBg}" Foreground="{DynamicResource TextPrimary}"
                                                         FontWeight="SemiBold" CornerRadius="6"/>
                                                 <Button Grid.Column="2" Content="Aplicar ajuste"
                                                         Command="{Binding AplicarAjustePreciosCommand}"
@@ -1778,7 +1874,7 @@
                                         <Button Grid.Column="1" Content="Actualizar"
                                                 Command="{Binding CargarHistorialAjustesPreciosCommand}"
                                                 Height="30" Padding="12,0"
-                                                Background="#E2E8F0" Foreground="{DynamicResource TextPrimary}"
+                                                Background="{DynamicResource BtnSecondaryBg}" Foreground="{DynamicResource TextPrimary}"
                                                 FontSize="12" CornerRadius="6"/>
                                     </Grid>
 
@@ -1834,11 +1930,11 @@
                                                 <Button Grid.Column="1" Content="Generar Plantilla"
                                                         Command="{Binding GenerarPlantillaProductosCsvCommand}"
                                                         Height="32" Padding="12,0" FontSize="12"
-                                                        Background="#E2E8F0" Foreground="{DynamicResource TextPrimary}" CornerRadius="6"/>
+                                                        Background="{DynamicResource BtnSecondaryBg}" Foreground="{DynamicResource TextPrimary}" CornerRadius="6"/>
                                                 <Button Grid.Column="2" Content="Abrir carpeta"
                                                         Command="{Binding AbrirCarpetaExportacionesCsvCommand}"
                                                         Height="32" Padding="12,0" FontSize="12"
-                                                        Background="#E2E8F0" Foreground="{DynamicResource TextPrimary}" CornerRadius="6"/>
+                                                        Background="{DynamicResource BtnSecondaryBg}" Foreground="{DynamicResource TextPrimary}" CornerRadius="6"/>
                                             </Grid>
 
                                             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
@@ -1848,7 +1944,7 @@
                                                 <Button Grid.Column="1" Content="Vista previa"
                                                         Command="{Binding PrevisualizarImportacionCsvCommand}"
                                                         Height="32" Padding="14,0" FontSize="12" FontWeight="SemiBold"
-                                                        Background="#E2E8F0" Foreground="{DynamicResource TextPrimary}" CornerRadius="6"/>
+                                                        Background="{DynamicResource BtnSecondaryBg}" Foreground="{DynamicResource TextPrimary}" CornerRadius="6"/>
                                                 <Button Grid.Column="2" Content="Importar"
                                                         Command="{Binding ConfirmarImportacionCsvCommand}"
                                                         Height="32" Padding="16,0" FontSize="12" FontWeight="SemiBold"
@@ -1916,7 +2012,7 @@
             <!-- Panel modal de Gestión de Stock -->
             <Border Grid.ColumnSpan="2"
                     IsVisible="{Binding MostrarPanelStock}"
-                    Background="#66000000">
+                    Background="{DynamicResource ModalOverlayBg}">
                 <Border Width="880" Height="540" Padding="24"
                         Background="{DynamicResource BgSurface}" CornerRadius="12"
                         BoxShadow="0 8 28 0 #33000000"
@@ -1926,7 +2022,7 @@
                             <TextBlock Text="Gestión de Stock" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
                             <Button Grid.Column="1" Content="✕"
                                     Command="{Binding CerrarPanelStockCommand}"
-                                    Background="Transparent" Foreground="{DynamicResource TextMuted}" Padding="6,2"/>
+                                    Classes="btn-close"/>
                         </Grid>
 
                         <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="12">
@@ -2030,7 +2126,7 @@
             <!-- Panel modal de Historial de Ventas -->
             <Border Grid.ColumnSpan="2"
                     IsVisible="{Binding MostrarPanelVentas}"
-                    Background="#66000000">
+                    Background="{DynamicResource ModalOverlayBg}">
                 <Border Width="1050" Height="640" Padding="24"
                         Background="{DynamicResource BgSurface}" CornerRadius="12"
                         BoxShadow="0 8 28 0 #33000000"
@@ -2040,7 +2136,7 @@
                             <TextBlock Text="Historial de Ventas, Anulaciones y Devoluciones" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
                             <Button Grid.Column="1" Content="✕"
                                     Command="{Binding CerrarPanelVentasCommand}"
-                                    Background="Transparent" Foreground="{DynamicResource TextMuted}" Padding="6,2"/>
+                                    Classes="btn-close"/>
                         </Grid>
 
                         <Grid Grid.Row="1" ColumnDefinitions="*,430" ColumnSpacing="16">
@@ -2071,7 +2167,7 @@
                                                                 <Button Content="Ver"
                                                                         Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).VerDetalleVentaCommand}"
                                                                         CommandParameter="{Binding}"
-                                                                        Background="#E2E8F0" Foreground="{DynamicResource TextPrimary}"
+                                                                        Background="{DynamicResource BtnSecondaryBg}" Foreground="{DynamicResource TextPrimary}"
                                                                         Padding="8,3" FontSize="11" CornerRadius="4"/>
                                                                 <Button Content="Anular"
                                                                         IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).EsAdmin}"
@@ -2176,6 +2272,15 @@
                                                         <TextBlock Text="TOTAL" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}"/>
                                                         <TextBlock Grid.Column="1" Text="{Binding VentaSeleccionadaDetalle.Total, StringFormat='${0:N2}'}" FontFamily="{StaticResource MonoFont}" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"/>
                                                     </Grid>
+                                                    <Button Content="Emitir Factura ARCA/AFIP"
+                                                            Command="{Binding EmitirFacturaVentaSeleccionadaCommand}"
+                                                            HorizontalAlignment="Stretch"
+                                                            HorizontalContentAlignment="Center"
+                                                            VerticalContentAlignment="Center"
+                                                            Height="32"
+                                                            Background="{DynamicResource AccentPrimary}" Foreground="White"
+                                                            FontSize="12" FontWeight="SemiBold"
+                                                            CornerRadius="6"/>
                                                     <Button Content="Imprimir Ticket"
                                                             Command="{Binding ImprimirTicketSeleccionadoCommand}"
                                                             HorizontalAlignment="Stretch"
@@ -2299,7 +2404,7 @@
             <!-- Panel modal de Clientes y Cuenta Corriente -->
             <Border Grid.ColumnSpan="2"
                     IsVisible="{Binding MostrarPanelClientes}"
-                    Background="#66000000">
+                    Background="{DynamicResource ModalOverlayBg}">
                 <Border Width="1060" Height="650" Padding="22"
                         Background="{DynamicResource BgSurface}" CornerRadius="12"
                         BoxShadow="0 8 28 0 #33000000"
@@ -2309,7 +2414,7 @@
                             <TextBlock Text="Clientes y Cuenta Corriente (Fiado)" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
                             <Button Grid.Column="1" Content="✕"
                                     Command="{Binding CerrarPanelClientesCommand}"
-                                    Background="Transparent" Foreground="{DynamicResource TextMuted}" Padding="6,2"/>
+                                    Classes="btn-close"/>
                         </Grid>
 
                         <!-- Barra superior: KPIs + búsqueda -->
@@ -2362,13 +2467,13 @@
                                                                 <Button Content="Cta."
                                                                         Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SeleccionarClienteCuentaCommand}"
                                                                         CommandParameter="{Binding}"
-                                                                        Background="#E2E8F0" Foreground="{DynamicResource TextPrimary}"
+                                                                        Background="{DynamicResource BtnSecondaryBg}" Foreground="{DynamicResource TextPrimary}"
                                                                         Padding="7,2" FontSize="11" CornerRadius="4"/>
                                                                 <Button Content="✎"
                                                                         IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).EsAdmin}"
                                                                         Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).EditarClienteCommand}"
                                                                         CommandParameter="{Binding}"
-                                                                        Background="#E2E8F0" Foreground="{DynamicResource TextPrimary}"
+                                                                        Background="{DynamicResource BtnSecondaryBg}" Foreground="{DynamicResource TextPrimary}"
                                                                         Padding="6,2" FontSize="11" CornerRadius="4"/>
                                                                 <Button Content="✕"
                                                                         IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).EsAdmin}"
@@ -2468,7 +2573,7 @@
                                                     <TextBlock Text="{Binding TituloFormCliente}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
                                                     <Button Grid.Column="1" Content="Nuevo"
                                                             Command="{Binding NuevoClienteCommand}"
-                                                            Background="#E2E8F0" Foreground="{DynamicResource TextPrimary}"
+                                                            Background="{DynamicResource BtnSecondaryBg}" Foreground="{DynamicResource TextPrimary}"
                                                             FontSize="11" Padding="8,3" CornerRadius="4"/>
                                                 </Grid>
 
@@ -2553,6 +2658,144 @@
 
                         <TextBlock Grid.Row="3" Text="{Binding MensajeClientes}"
                                    IsVisible="{Binding MensajeClientes, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                   FontSize="12" Foreground="{DynamicResource TextPrimary}"/>
+                    </Grid>
+                </Border>
+            </Border>
+            <!-- Panel modal de Facturación Electrónica (ARCA/AFIP) -->
+            <Border Grid.ColumnSpan="2"
+                    IsVisible="{Binding MostrarPanelFiscal}"
+                    Background="{DynamicResource ModalOverlayBg}">
+                <Border Width="920" Height="590" Padding="22"
+                        Background="{DynamicResource BgSurface}" CornerRadius="12"
+                        BoxShadow="0 8 28 0 #33000000"
+                        HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
+                        <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                            <TextBlock Text="Facturación Electrónica (ARCA / AFIP)" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                            <Button Grid.Column="1" Content="✕"
+                                    Command="{Binding CerrarPanelFiscalCommand}"
+                                    Classes="btn-close"/>
+                        </Grid>
+
+                        <TabControl Grid.Row="1">
+                            <!-- Tab 1: Configuración Emisor -->
+                            <TabItem Header="Configuración Emisor">
+                                <ScrollViewer Margin="0,12,0,0">
+                                    <StackPanel Spacing="10" MaxWidth="620" HorizontalAlignment="Left">
+                                        <Grid ColumnDefinitions="*,180" ColumnSpacing="12">
+                                            <StackPanel Grid.Column="0" Spacing="2">
+                                                <TextBlock Text="Razón Social" FontSize="11" Foreground="{DynamicResource TextSecondary}"/>
+                                                <TextBox Text="{Binding FiscalRazonSocial}" Height="34" VerticalContentAlignment="Center"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Spacing="2">
+                                                <TextBlock Text="CUIT (sin guiones)" FontSize="11" Foreground="{DynamicResource TextSecondary}"/>
+                                                <TextBox Text="{Binding FiscalCuit}" Height="34" VerticalContentAlignment="Center"/>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <Grid ColumnDefinitions="*,140,180" ColumnSpacing="12">
+                                            <StackPanel Grid.Column="0" Spacing="2">
+                                                <TextBlock Text="Condición frente al IVA" FontSize="11" Foreground="{DynamicResource TextSecondary}"/>
+                                                <ComboBox ItemsSource="{Binding CondicionesIvaEmisor}"
+                                                          SelectedItem="{Binding FiscalCondicionIva}"
+                                                          HorizontalAlignment="Stretch"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Spacing="2">
+                                                <TextBlock Text="Punto de Venta" FontSize="11" Foreground="{DynamicResource TextSecondary}"/>
+                                                <TextBox Text="{Binding FiscalPuntoVentaTexto}" Height="34" VerticalContentAlignment="Center"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Spacing="2">
+                                                <TextBlock Text="Modo ARCA / AFIP" FontSize="11" Foreground="{DynamicResource TextSecondary}"/>
+                                                <ComboBox ItemsSource="{Binding ModosAfip}"
+                                                          SelectedItem="{Binding FiscalModoAfip}"
+                                                          HorizontalAlignment="Stretch"/>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                            <StackPanel Grid.Column="0" Spacing="2">
+                                                <TextBlock Text="Ingresos Brutos" FontSize="11" Foreground="{DynamicResource TextSecondary}"/>
+                                                <TextBox Text="{Binding FiscalIngresosBrutos}" Height="34" VerticalContentAlignment="Center"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Spacing="2">
+                                                <TextBlock Text="Domicilio Comercial" FontSize="11" Foreground="{DynamicResource TextSecondary}"/>
+                                                <TextBox Text="{Binding FiscalDomicilio}" Height="34" VerticalContentAlignment="Center"/>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <Border Background="{DynamicResource BgSurfaceAlt}" CornerRadius="8" Padding="12" Margin="0,4,0,0">
+                                            <StackPanel Spacing="8">
+                                                <TextBlock Text="Certificado Digital (.pfx) — requerido solo en HOMOLOGACION / PRODUCCION" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}"/>
+                                                <TextBox Text="{Binding FiscalCertificadoPfxPath}" PlaceholderText="Ruta al archivo .pfx (ej: C:\Certificados\afip.pfx)" Height="32" VerticalContentAlignment="Center"/>
+                                                <TextBox Text="{Binding FiscalCertificadoPassword}" PasswordChar="•" PlaceholderText="Contraseña del .pfx (dejar vacío para conservar la actual)" Height="32" VerticalContentAlignment="Center"/>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Button Content="Guardar Configuración Fiscal"
+                                                Command="{Binding GuardarConfigFiscalCommand}"
+                                                Height="38" Padding="20,0" HorizontalAlignment="Left"
+                                                VerticalContentAlignment="Center"
+                                                Background="{DynamicResource AccentPrimary}" Foreground="White"
+                                                FontWeight="SemiBold" CornerRadius="6" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </TabItem>
+
+                            <!-- Tab 2: Comprobantes Emitidos -->
+                            <TabItem Header="Comprobantes Emitidos">
+                                <Grid RowDefinitions="Auto,*" RowSpacing="8" Margin="0,12,0,0">
+                                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                                        <TextBlock Text="Últimos comprobantes fiscales registrados" FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                                        <Button Grid.Column="1" Content="Actualizar"
+                                                Command="{Binding CargarDatosFiscalesCommand}"
+                                                Height="28" Padding="12,0" FontSize="11"
+                                                Background="{DynamicResource BtnSecondaryBg}" Foreground="{DynamicResource TextPrimary}" CornerRadius="5"/>
+                                    </Grid>
+
+                                    <Border Grid.Row="1" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="8" Padding="8">
+                                        <Grid RowDefinitions="Auto,*">
+                                            <Border Grid.Row="0" BorderBrush="{DynamicResource BorderStrong}" BorderThickness="0,0,0,1" Padding="6,6">
+                                                <Grid ColumnDefinitions="130,68,90,145,95,95,95" ColumnSpacing="6">
+                                                    <TextBlock Grid.Column="0" Text="Comprobante" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}"/>
+                                                    <TextBlock Grid.Column="1" Text="Venta" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}"/>
+                                                    <TextBlock Grid.Column="2" Text="Fecha" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}"/>
+                                                    <TextBlock Grid.Column="3" Text="CAE" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}"/>
+                                                    <TextBlock Grid.Column="4" Text="Vto. CAE" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}"/>
+                                                    <TextBlock Grid.Column="5" Text="Modo" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}"/>
+                                                    <TextBlock Grid.Column="6" Text="Total" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Right"/>
+                                                </Grid>
+                                            </Border>
+
+                                            <ScrollViewer Grid.Row="1">
+                                                <ItemsControl ItemsSource="{Binding ComprobantesFiscales}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="svc:ComprobanteFiscalDto">
+                                                            <Border Classes="table-row">
+                                                                <Grid ColumnDefinitions="130,68,90,145,95,95,95" ColumnSpacing="6">
+                                                                    <TextBlock Grid.Column="0" Text="{Binding NumeroFormateado}" FontFamily="{StaticResource MonoFont}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                                                                    <TextBlock Grid.Column="1" Text="{Binding VentaId, StringFormat='#{0}'}" FontSize="11" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                                                                    <TextBlock Grid.Column="2" Text="{Binding FechaEmision}" FontSize="11" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"/>
+                                                                    <TextBlock Grid.Column="3" Text="{Binding Cae}" FontFamily="{StaticResource MonoFont}" FontSize="11" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                                                                    <TextBlock Grid.Column="4" Text="{Binding CaeVencimiento}" FontSize="11" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"/>
+                                                                    <Border Grid.Column="5" Classes="badge badge-info">
+                                                                        <TextBlock Text="{Binding Modo}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource InfoText}"/>
+                                                                    </Border>
+                                                                    <TextBlock Grid.Column="6" Text="{Binding ImporteTotal, StringFormat='${0:N2}'}" FontFamily="{StaticResource MonoFont}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                                                </Grid>
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </ScrollViewer>
+                                        </Grid>
+                                    </Border>
+                                </Grid>
+                            </TabItem>
+                        </TabControl>
+
+                        <TextBlock Grid.Row="2" Text="{Binding MensajeFiscal}"
+                                   IsVisible="{Binding MensajeFiscal, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                                    FontSize="12" Foreground="{DynamicResource TextPrimary}"/>
                     </Grid>
                 </Border>

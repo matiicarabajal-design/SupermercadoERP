@@ -24,10 +24,22 @@ public partial class MainWindow : Window
                 e.Handled = true;
             }
         }
-        else if (e.Key == Key.F8 && DataContext is MainWindowViewModel vm && vm.EstaAutenticado)
+        else if ((e.Key == Key.F4 || e.Key == Key.F8) && DataContext is MainWindowViewModel vmCobrar && vmCobrar.EstaAutenticado)
         {
-            if (vm.CobrarCommand.CanExecute(null))
-                vm.CobrarCommand.Execute(null);
+            if (vmCobrar.CobrarCommand.CanExecute(null))
+                vmCobrar.CobrarCommand.Execute(null);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.F9 && DataContext is MainWindowViewModel vmCajon && vmCajon.EstaAutenticado)
+        {
+            if (vmCajon.AbrirCajonDineroCommand.CanExecute(null))
+                vmCajon.AbrirCajonDineroCommand.Execute(null);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.F10 && DataContext is MainWindowViewModel vmPrint && vmPrint.EstaAutenticado)
+        {
+            if (vmPrint.ImprimirTicketTermicoSeleccionadoCommand.CanExecute(null))
+                vmPrint.ImprimirTicketTermicoSeleccionadoCommand.Execute(null);
             e.Handled = true;
         }
         else if (e.Key == Key.Escape && DataContext is MainWindowViewModel vmEsc)

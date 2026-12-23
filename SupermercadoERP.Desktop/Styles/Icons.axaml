@@ -1,0 +1,16 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Set vectorial 24x24 monocromático -->
+    <StreamGeometry x:Key="IconReceipt">M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1zm4 6h8v2H8V8zm0 4h8v2H8v-2zm0 4h5v2H8v-2z</StreamGeometry>
+    <StreamGeometry x:Key="IconBox">M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8zm-9-4.15L18.2 7.4 12 10.95 5.8 7.4 12 3.85zM5 9.25l6 3.43v6.87l-6-3.43V9.25zm8 10.3v-6.87l6-3.43v6.87l-6 3.43z</StreamGeometry>
+    <StreamGeometry x:Key="IconUsers">M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z</StreamGeometry>
+    <StreamGeometry x:Key="IconTag">M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82zM7 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z</StreamGeometry>
+    <StreamGeometry x:Key="IconLayers">M12 2L2 7l10 5 10-5-10-5zm0 12.27L4.47 10.5 2 11.73l10 5 10-5-2.47-1.23L12 14.27zm0 4L4.47 14.5 2 15.73l10 5 10-5-2.47-1.23L12 18.27z</StreamGeometry>
+    <StreamGeometry x:Key="IconTruck">M1 3h15v13H1V3zm16 5h4l2 3v5h-6V8zm-11 9a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm13 0a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z</StreamGeometry>
+    <StreamGeometry x:Key="IconChart">M3 3v18h18v-2H5V3H3zm4 12h3V9H7v6zm5 0h3V5h-3v10zm5 0h3v-4h-3v4z</StreamGeometry>
+    <StreamGeometry x:Key="IconShield">M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm0 10.99h6c-.47 3.24-2.55 6.07-6 7.05V13H6V6.3l6-2.25v8.94z</StreamGeometry>
+    <StreamGeometry x:Key="IconLandmark">M12 2L2 7v2h20V7L12 2zm-7 9v7H3v2h18v-2h-2v-7h-2v7h-3v-7h-2v7H9v-7H7v7H5v-7z</StreamGeometry>
+    <StreamGeometry x:Key="IconCash">M2 6h20v12H2V6zm2 2v8h16V8H4zm8 1.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z</StreamGeometry>
+    <StreamGeometry x:Key="IconTheme">M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18V4a8 8 0 0 1 0 16z</StreamGeometry>
+    <StreamGeometry x:Key="IconPower">M11 2h2v10h-2V2zm5.66 3.34l1.41-1.41A9 9 0 1 1 5.93 3.93l1.41 1.41a7 7 0 1 0 9.32 0z</StreamGeometry>
+</ResourceDictionary>

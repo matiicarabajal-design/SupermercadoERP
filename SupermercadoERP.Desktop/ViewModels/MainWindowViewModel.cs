@@ -1445,7 +1445,15 @@ public partial class MainWindowViewModel : ViewModelBase
         if (string.IsNullOrWhiteSpace(texto))
             return;
 
-        var prod = await _api.BuscarProductoPorCodigoAsync(texto);
+        var escaneo = BalanzaParser.Parsear(texto);
+        var prod = await _api.BuscarProductoPorCodigoAsync(escaneo.CodigoBusqueda);
+
+        if (prod is null && escaneo.EsEtiquetaBalanza)
+        {
+            // Fallback por si el código completo EAN-13 está cargado tal cual
+            prod = await _api.BuscarProductoPorCodigoAsync(texto);
+        }
+
         if (prod is null)
         {
             if (SugerenciasPos.Count == 1)
@@ -1459,7 +1467,18 @@ public partial class MainWindowViewModel : ViewModelBase
             }
         }
 
-        AgregarProductoAlCarrito(prod);
+        decimal cantidad = 1m;
+        if (escaneo.CantidadOverride.HasValue && escaneo.CantidadOverride.Value > 0)
+        {
+            cantidad = escaneo.CantidadOverride.Value;
+        }
+        else if (escaneo.ImporteOverride.HasValue && escaneo.ImporteOverride.Value > 0 && prod.PrecioVenta > 0)
+        {
+            cantidad = Math.Round(escaneo.ImporteOverride.Value / prod.PrecioVenta, 3, MidpointRounding.AwayFromZero);
+            if (cantidad <= 0) cantidad = 0.001m;
+        }
+
+        AgregarProductoAlCarrito(prod, cantidad);
     }
 
     [RelayCommand]
@@ -1467,15 +1486,15 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         if (prod is null) return;
         LimpiarMensaje();
-        AgregarProductoAlCarrito(prod);
+        AgregarProductoAlCarrito(prod, 1m);
     }
 
-    private void AgregarProductoAlCarrito(ProductoDto prod)
+    private void AgregarProductoAlCarrito(ProductoDto prod, decimal cantidad = 1m)
     {
         var existente = Carrito.FirstOrDefault(i => i.ProductoId == prod.Id);
         if (existente is not null)
         {
-            existente.Cantidad += 1;
+            existente.Cantidad += cantidad;
             RecalcularTotal();
         }
         else
@@ -1487,7 +1506,7 @@ public partial class MainWindowViewModel : ViewModelBase
                 PrecioUnitario = prod.PrecioVenta,
                 CostoUnitario = prod.PrecioCosto,
                 IvaPorcentaje = prod.IvaPorcentaje,
-                Cantidad = 1
+                Cantidad = cantidad
             });
         }
 
