@@ -667,6 +667,19 @@ public class VentaRepository : IVentaRepository
         await conn.OpenAsync();
         await using var tx = await conn.BeginTransactionAsync();
 
+        // 0. Idempotencia: si este UUID ya fue procesado, devolver la venta existente sin duplicar stock ni pagos
+        const string sqlIdem = "SELECT id FROM ventas WHERE idempotency_key = @idempotency_key;";
+        await using (var cmdIdem = new NpgsqlCommand(sqlIdem, conn, tx))
+        {
+            cmdIdem.Parameters.AddWithValue("idempotency_key", dto.IdempotencyKey);
+            var existingId = await cmdIdem.ExecuteScalarAsync();
+            if (existingId is not null)
+            {
+                await tx.RollbackAsync();
+                return Convert.ToInt64(existingId);
+            }
+        }
+
         // 0. Validar stock disponible con bloqueo de fila
         const string sqlCheckStock = """
             SELECT cantidad
@@ -742,6 +755,7 @@ public class VentaRepository : IVentaRepository
         const string sqlVenta = """
             INSERT INTO ventas (sucursal_id, caja_id, usuario_id, idempotency_key, subtotal, descuento, total, cliente_id)
             VALUES (@sucursal_id, @caja_id, @usuario_id, @idempotency_key, @subtotal, @descuento, @total, @cliente_id)
+            ON CONFLICT (idempotency_key) DO NOTHING
             RETURNING id;
             """;
 
@@ -758,7 +772,15 @@ public class VentaRepository : IVentaRepository
             Value = dto.ClienteId.HasValue && dto.ClienteId > 0 ? dto.ClienteId.Value : DBNull.Value
         });
 
-        var ventaId = Convert.ToInt64(await cmdVenta.ExecuteScalarAsync());
+        var ventaIdObj = await cmdVenta.ExecuteScalarAsync();
+        if (ventaIdObj is null)
+        {
+            await tx.RollbackAsync();
+            await using var cmdExisting = new NpgsqlCommand("SELECT id FROM ventas WHERE idempotency_key = @idempotency_key;", conn);
+            cmdExisting.Parameters.AddWithValue("idempotency_key", dto.IdempotencyKey);
+            return Convert.ToInt64(await cmdExisting.ExecuteScalarAsync());
+        }
+        var ventaId = Convert.ToInt64(ventaIdObj);
 
         // 2. Insertar detalles, movimiento de stock y descontar stock
         const string sqlDetalle = """

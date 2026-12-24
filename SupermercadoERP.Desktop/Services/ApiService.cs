@@ -16,9 +16,9 @@ public partial class ApiService
     public string? Username { get; private set; }
     public string? Rol { get; private set; }
 
-    public ApiService(string baseUrl = "http://localhost:5254")
+    public ApiService(string baseUrl = IpcTransport.LocalUri)
     {
-        _http = new HttpClient { BaseAddress = new Uri(baseUrl) };
+        _http = IpcTransport.CrearHttpClient(baseUrl);
     }
 
     public async Task<LoginResponse?> LoginAsync(string username, string password)

@@ -8,7 +8,7 @@ public record TerminalConfig(
     long SucursalId,
     short NumeroCaja,
     string Nombre,
-    string ApiUrl = "http://localhost:5254",
+    string ApiUrl = IpcTransport.LocalUri,
     string ImpresoraModo = "ARCHIVO",
     string ImpresoraDestino = "",
     int AnchoTicketChars = 42,
@@ -28,7 +28,7 @@ public static class TerminalConfigService
             SucursalId: 1,
             NumeroCaja: 1,
             Nombre: "Caja 1",
-            ApiUrl: "http://localhost:5254",
+            ApiUrl: IpcTransport.LocalUri,
             ImpresoraModo: "ARCHIVO",
             ImpresoraDestino: "",
             AnchoTicketChars: 42,
@@ -76,11 +76,13 @@ public static class TerminalConfigService
 
     private static string NormalizarApiUrl(string? url)
     {
-        if (string.IsNullOrWhiteSpace(url))
-            return "http://localhost:5254";
-        if (!Uri.TryCreate(url.Trim(), UriKind.Absolute, out var uri) ||
+        if (IpcTransport.EsIpc(url))
+            return IpcTransport.LocalUri;
+
+        if (!Uri.TryCreate(url!.Trim(), UriKind.Absolute, out var uri) ||
             (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
-            return "http://localhost:5254";
+            return IpcTransport.LocalUri;
+
         return uri.ToString().TrimEnd('/');
     }
 }

@@ -1,9 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
-using System.Net.Http;
 using System.Security.Cryptography;
-using System.Text.Json;
 using System.Threading;
 
 namespace SupermercadoERP.Desktop.Services;
@@ -21,85 +19,51 @@ public sealed class LocalServerManager
 
     public void EnsureStarted()
     {
-        if (!OperatingSystem.IsWindows())
+        var cfg = TerminalConfigService.CargarOCrear();
+        if (!IpcTransport.EsIpc(cfg.ApiUrl))
             return;
 
-        if (!UsaApiLocal())
+        if (ApiEstaRespondiendo())
             return;
 
-        var baseDir = AppContext.BaseDirectory;
-        var pgBin = Path.Combine(baseDir, "pgsql", "bin");
-        var apiExe = Path.Combine(baseDir, "api", "SupermercadoERP.Api.exe");
-        var schemaSql = Path.Combine(baseDir, "schema.sql");
-
-        if (!Directory.Exists(pgBin) || !File.Exists(apiExe))
+        var apiExe = BuscarEjecutableApi();
+        if (apiExe is null)
             return;
-
-        _pgBinDir = pgBin;
 
         var appData = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             "SupermercadoERP");
         Directory.CreateDirectory(appData);
 
-        _pgDataDir = Path.Combine(appData, "pgdata");
-        var pgLog = Path.Combine(appData, "pg.log");
-
-        // 1. Inicializar y levantar PostgreSQL portable en puerto 5433
-        var esPrimeraVez = !File.Exists(Path.Combine(_pgDataDir, "PG_VERSION"));
-        if (esPrimeraVez)
+        var psi = new ProcessStartInfo
         {
-            RunProcess(Path.Combine(pgBin, "initdb.exe"),
-                $"-D \"{_pgDataDir}\" -U postgres -A trust -E UTF8 --locale=C");
+            FileName = apiExe,
+            WorkingDirectory = Path.GetDirectoryName(apiExe)!,
+            UseShellExecute = false,
+            CreateNoWindow = true
+        };
+
+        psi.Environment["SUPERMERCADO_IPC"] = "local";
+        psi.Environment["SUPERMERCADO_IPC_PATH"] = IpcTransport.ObtenerRutaIpc();
+
+        // En Windows con PostgreSQL portable empaquetado junto al binario
+        if (OperatingSystem.IsWindows())
+        {
+            IniciarPostgresPortableSiExiste(appData, psi);
         }
 
-        if (!PostgresEstaCorriendo(pgBin, _pgDataDir))
+        _apiProcess = Process.Start(psi);
+
+        // Polling real sobre el socket IPC hasta 15 segundos (adiós sleep fijo)
+        for (int i = 0; i < 60; i++)
         {
-            RunProcess(Path.Combine(pgBin, "pg_ctl.exe"),
-                $"-D \"{_pgDataDir}\" -l \"{pgLog}\" -o \"-p 5433\" start");
-            _startedPg = true;
-        }
+            if (_apiProcess is { HasExited: true })
+                break;
 
-        if (esPrimeraVez)
-        {
-            RunProcess(Path.Combine(pgBin, "createdb.exe"),
-                "-h 127.0.0.1 -p 5433 -U postgres supermercado_erp");
+            if (ApiEstaRespondiendo())
+                break;
 
-            if (File.Exists(schemaSql))
-            {
-                RunProcess(Path.Combine(pgBin, "psql.exe"),
-                    $"-h 127.0.0.1 -p 5433 -U postgres -d supermercado_erp -f \"{schemaSql}\"");
-            }
-        }
-
-        // 2. Levantar API local apuntando al PostgreSQL portable
-        if (!ApiEstaRespondiendo())
-        {
-            var jwtKey = ObtenerOGenerarJwtKey(appData);
-            var psi = new ProcessStartInfo
-            {
-                FileName = apiExe,
-                WorkingDirectory = Path.GetDirectoryName(apiExe)!,
-                UseShellExecute = false,
-                CreateNoWindow = true
-            };
-
-            psi.Environment["ASPNETCORE_URLS"] = "http://localhost:5254";
-            psi.Environment["ConnectionStrings__DefaultConnection"] =
-                "Host=127.0.0.1;Port=5433;Database=supermercado_erp;Username=postgres;Password=postgres";
-            psi.Environment["Jwt__Key"] = jwtKey;
-            psi.Environment["Jwt__Issuer"] = "SupermercadoERP";
-            psi.Environment["Jwt__Audience"] = "SupermercadoERP";
-            psi.Environment["Jwt__ExpiraMinutos"] = "480";
-
-            _apiProcess = Process.Start(psi);
-
-            // Esperar hasta 15 segundos a que Kestrel responda
-            for (int i = 0; i < 30; i++)
-            {
-                if (ApiEstaRespondiendo()) break;
-                Thread.Sleep(500);
-            }
+            Thread.Sleep(250);
         }
     }
 
@@ -128,26 +92,71 @@ public sealed class LocalServerManager
         catch { }
     }
 
-    private static bool UsaApiLocal()
+    private static string? BuscarEjecutableApi()
     {
-        try
+        var baseDir = AppContext.BaseDirectory;
+        var exeName = OperatingSystem.IsWindows() ? "SupermercadoERP.Api.exe" : "SupermercadoERP.Api";
+
+        string[] candidatos =
+        [
+            Path.Combine(baseDir, "api", exeName),
+            Path.GetFullPath(Path.Combine(baseDir, "..", "api", exeName))
+        ];
+
+        foreach (var path in candidatos)
         {
-            var cfgPath = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                "SupermercadoERP", "terminal.json");
+            if (File.Exists(path))
+                return path;
+        }
 
-            if (!File.Exists(cfgPath)) return true;
+        return null;
+    }
 
-            using var doc = JsonDocument.Parse(File.ReadAllText(cfgPath));
-            if (doc.RootElement.TryGetProperty("ApiUrl", out var prop))
+    private void IniciarPostgresPortableSiExiste(string appData, ProcessStartInfo psi)
+    {
+        var baseDir = AppContext.BaseDirectory;
+        var pgBin = Path.Combine(baseDir, "pgsql", "bin");
+        var schemaSql = Path.Combine(baseDir, "schema.sql");
+
+        if (!Directory.Exists(pgBin))
+            return;
+
+        _pgBinDir = pgBin;
+        _pgDataDir = Path.Combine(appData, "pgdata");
+        var pgLog = Path.Combine(appData, "pg.log");
+
+        var esPrimeraVez = !File.Exists(Path.Combine(_pgDataDir, "PG_VERSION"));
+        if (esPrimeraVez)
+        {
+            RunProcess(Path.Combine(pgBin, "initdb.exe"),
+                $"-D \"{_pgDataDir}\" -U postgres -A trust -E UTF8 --locale=C");
+        }
+
+        if (!PostgresEstaCorriendo(pgBin, _pgDataDir))
+        {
+            RunProcess(Path.Combine(pgBin, "pg_ctl.exe"),
+                $"-D \"{_pgDataDir}\" -l \"{pgLog}\" -o \"-p 5433\" start");
+            _startedPg = true;
+        }
+
+        if (esPrimeraVez)
+        {
+            RunProcess(Path.Combine(pgBin, "createdb.exe"),
+                "-h 127.0.0.1 -p 5433 -U postgres supermercado_erp");
+
+            if (File.Exists(schemaSql))
             {
-                var url = prop.GetString() ?? "";
-                return url.Contains("localhost", StringComparison.OrdinalIgnoreCase)
-                    || url.Contains("127.0.0.1", StringComparison.OrdinalIgnoreCase);
+                RunProcess(Path.Combine(pgBin, "psql.exe"),
+                    $"-h 127.0.0.1 -p 5433 -U postgres -d supermercado_erp -f \"{schemaSql}\"");
             }
         }
-        catch { }
-        return true;
+
+        psi.Environment["ConnectionStrings__DefaultConnection"] =
+            "Host=127.0.0.1;Port=5433;Database=supermercado_erp;Username=postgres;Password=postgres";
+        psi.Environment["Jwt__Key"] = ObtenerOGenerarJwtKey(appData);
+        psi.Environment["Jwt__Issuer"] = "SupermercadoERP";
+        psi.Environment["Jwt__Audience"] = "SupermercadoERP";
+        psi.Environment["Jwt__ExpiraMinutos"] = "480";
     }
 
     private static string ObtenerOGenerarJwtKey(string appData)
@@ -173,8 +182,8 @@ public sealed class LocalServerManager
     {
         try
         {
-            using var http = new HttpClient { Timeout = TimeSpan.FromMilliseconds(800) };
-            var resp = http.GetAsync("http://localhost:5254/api/v1/auth/requiere-setup").GetAwaiter().GetResult();
+            using var http = IpcTransport.CrearHttpClient(IpcTransport.LocalUri, TimeSpan.FromMilliseconds(800));
+            var resp = http.GetAsync("/api/v1/health").GetAwaiter().GetResult();
             return resp.IsSuccessStatusCode;
         }
         catch

@@ -1,5 +1,10 @@
 bin/
 obj/
-/packages/
+publish/
+packages/
+.idea/
+_ReSharper.Caches/
+*.user
+*.suo
 riderModule.iml
-/_ReSharper.Caches/publish/
+appsettings.Development.json

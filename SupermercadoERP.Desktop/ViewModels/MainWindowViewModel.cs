@@ -24,6 +24,7 @@ public record CompraItemPos(long ProductoId, string Descripcion, decimal Cantida
 public partial class MainWindowViewModel : ViewModelBase
 {
     private readonly TerminalConfig _terminal;
+    private Guid? _ventaIdempotencyKey;
     private readonly ApiService _api;
 
     // --- Estado general ---
@@ -1681,7 +1682,7 @@ public partial class MainWindowViewModel : ViewModelBase
             SucursalId: _terminal.SucursalId,
             CajaId: CajaActual!.Id,
             UsuarioId: _api.UsuarioId,
-            IdempotencyKey: Guid.NewGuid(),
+            IdempotencyKey: _ventaIdempotencyKey ??= Guid.NewGuid(),
             Descuento: descuento,
             Items: items,
             Pagos: pagos,
@@ -1695,6 +1696,7 @@ public partial class MainWindowViewModel : ViewModelBase
             return;
         }
 
+        _ventaIdempotencyKey = null;
         UltimaVentaId = data.Id;
         Carrito.Clear();
         PagosCombinados.Clear();
