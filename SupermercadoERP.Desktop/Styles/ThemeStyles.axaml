@@ -101,4 +101,42 @@
     <Style Selector="ComboBox">
         <Setter Property="CornerRadius" Value="6"/>
     </Style>
+
+    <!-- Hover faltante en btn-danger -->
+    <Style Selector="Button.btn-danger:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource DangerSolidBg}"/>
+        <Setter Property="Foreground" Value="White"/>
+    </Style>
+
+    <!-- Tarjetas con elevación sutil -->
+    <Style Selector="Border.card">
+        <Setter Property="Background" Value="{DynamicResource BgSurface}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtle}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="BoxShadow" Value="0 2 8 0 #14000000"/>
+    </Style>
+
+    <!-- Foco limpio en TextBox -->
+    <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentPrimary}"/>
+        <Setter Property="BorderThickness" Value="1.5"/>
+    </Style>
+
+    <!-- Chips de atajos de teclado ([F1], [F8], [ESC]) -->
+    <Style Selector="Border.keycap">
+        <Setter Property="Background" Value="{DynamicResource KeycapBg}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource KeycapBorder}"/>
+        <Setter Property="BorderThickness" Value="1,1,1,2"/>
+        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="Padding" Value="6,2"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+
+    <!-- Tarjeta de Toast flotante -->
+    <Style Selector="Border.toast-card">
+        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="Padding" Value="14,10"/>
+        <Setter Property="BoxShadow" Value="0 6 20 0 #2A000000"/>
+    </Style>
 </Styles>

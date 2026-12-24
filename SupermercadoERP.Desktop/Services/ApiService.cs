@@ -15,6 +15,7 @@ public partial class ApiService
     public long UsuarioId { get; private set; }
     public string? Username { get; private set; }
     public string? Rol { get; private set; }
+    public string? UltimoErrorLogin { get; private set; }
 
     public ApiService(string baseUrl = IpcTransport.LocalUri)
     {
@@ -24,17 +25,24 @@ public partial class ApiService
     public async Task<LoginResponse?> LoginAsync(string username, string password)
     {
         HttpResponseMessage response;
+        UltimoErrorLogin = null;
         try
         {
             response = await _http.PostAsJsonAsync("/api/v1/auth/login", new { username, password });
         }
-        catch (HttpRequestException)
+        catch (HttpRequestException ex)
         {
+            UltimoErrorLogin = $"Sin conexión con la API IPC: {ex.Message}";
             return null;
         }
 
         if (!response.IsSuccessStatusCode)
+        {
+            UltimoErrorLogin = response.StatusCode == System.Net.HttpStatusCode.Unauthorized
+                ? "Usuario o contraseña incorrectos."
+                : $"Error de autenticación (HTTP {(int)response.StatusCode}).";
             return null;
+        }
 
         var data = await response.Content.ReadFromJsonAsync<LoginResponse>();
         if (data is not null)

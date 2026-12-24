@@ -66,15 +66,22 @@
 
         <!-- Pantalla de Login -->
         <Border IsVisible="{Binding MostrarLogin}"
-                Width="360" Padding="28"
-                Background="{DynamicResource BgSurface}" CornerRadius="12"
-                BoxShadow="0 4 20 0 #1A000000"
-                HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,1,0,0">
+                Width="380" Padding="32,28"
+                Classes="card" CornerRadius="14"
+                BoxShadow="0 8 28 0 #1E000000"
+                HorizontalAlignment="Center" VerticalAlignment="Center">
             <StackPanel Spacing="14">
-                <TextBlock Text="Supermercado ERP" FontSize="22" FontWeight="SemiBold"
-                           Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Center"/>
-                <TextBlock Text="Ingresá con tu usuario para abrir el POS" FontSize="13"
-                           Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center"/>
+                <Border Width="48" Height="48" CornerRadius="12"
+                        Background="{DynamicResource AccentPrimary}"
+                        HorizontalAlignment="Center">
+                    <PathIcon Data="{StaticResource IconCart}" Width="24" Height="24" Foreground="White"/>
+                </Border>
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Supermercado ERP" FontSize="22" FontWeight="Bold"
+                               Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Center"/>
+                    <TextBlock Text="Ingresá con tu usuario para abrir el POS" FontSize="13"
+                               Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center"/>
+                </StackPanel>
 
                 <StackPanel Spacing="4" Margin="0,6,0,0">
                     <TextBlock Text="Usuario" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
@@ -272,6 +279,12 @@
                     <StackPanel Grid.Row="2" Spacing="8">
                         <Border BorderBrush="#2E2D2A" BorderThickness="0,1,0,0" Padding="0,10,0,0">
                             <StackPanel Spacing="8">
+                                <StackPanel Orientation="Horizontal" Spacing="6" Margin="4,0,0,2"
+                                            IsVisible="{Binding MostrarTextoPanelIzquierdo}">
+                                    <Ellipse Width="7" Height="7" Fill="#10B981" VerticalAlignment="Center"/>
+                                    <TextBlock Text="IPC local activo" Foreground="#A8A29E" FontSize="10" VerticalAlignment="Center"/>
+                                </StackPanel>
+
                                 <Button Command="{Binding AlternarTemaCommand}"
                                         ToolTip.Tip="{Binding TextoTema}"
                                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
@@ -314,12 +327,17 @@
                 <!-- Izquierda: escáner + sugerencias + carrito -->
                 <Grid Grid.Column="0" RowDefinitions="Auto,*" RowSpacing="12">
                     <StackPanel Grid.Row="0" Spacing="6">
-                        <Border Background="{DynamicResource BgSurface}" Padding="14" CornerRadius="10">
+                        <Border Classes="card" Padding="14">
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                                 <TextBox Grid.Column="0"
                                          x:Name="TxtBuscarPos" Text="{Binding CodigoBarrasInput}"
                                          PlaceholderText="[F2] Escaneá código de barras o buscá por nombre..."
-                                         Height="38" VerticalContentAlignment="Center"/>
+                                         Height="40" VerticalContentAlignment="Center">
+                                    <TextBox.InnerLeftContent>
+                                        <PathIcon Data="{StaticResource IconSearch}" Width="15" Height="15"
+                                                  Foreground="{DynamicResource TextMuted}" Margin="10,0,4,0"/>
+                                    </TextBox.InnerLeftContent>
+                                </TextBox>
                                 <Button Grid.Column="1" Content="Agregar"
                                         Command="{Binding AgregarProductoCommand}"
                                         IsDefault="True"
@@ -336,14 +354,14 @@
                             <ItemsControl ItemsSource="{Binding SugerenciasPos}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="svc:ProductoDto">
-                                        <Border BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,0,0,1" Padding="6,5">
-                                            <Grid ColumnDefinitions="*,110,85,Auto" ColumnSpacing="8">
+                                        <Border Classes="table-row" Padding="8,6">
+                                            <Grid ColumnDefinitions="*,116,90,Auto" ColumnSpacing="8">
                                                 <TextBlock Grid.Column="0" Text="{Binding Descripcion}"
-                                                           FontSize="12" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                                                           FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
                                                 <TextBlock Grid.Column="1" Text="{Binding CodigoBarras}"
-                                                           FontSize="11" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"/>
+                                                           FontFamily="{StaticResource MonoFont}" FontSize="11" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"/>
                                                 <TextBlock Grid.Column="2" Text="{Binding PrecioVenta, StringFormat='${0:N2}'}"
-                                                           FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"
+                                                           FontFamily="{StaticResource MonoFont}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"
                                                            HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                                 <Button Grid.Column="3" Content="+"
                                                         Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SeleccionarSugerenciaPosCommand}"
@@ -375,8 +393,8 @@
                                 <ItemsControl ItemsSource="{Binding Carrito}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="vm:CartItemViewModel">
-                                            <Border BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,0,0,1" Padding="8,10">
-                                                <Grid ColumnDefinitions="*,108,82,74,88,32" ColumnSpacing="6">
+                                            <Border BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,0,0,1" Padding="10,10" MinHeight="46">
+                                                <Grid ColumnDefinitions="*,112,86,74,94,32" ColumnSpacing="6">
                                                     <TextBlock Grid.Column="0" Text="{Binding Descripcion}"
                                                                VerticalAlignment="Center" Foreground="{DynamicResource TextPrimary}" FontWeight="Medium"/>
 
@@ -389,7 +407,8 @@
                                                                 HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                                                                 Background="{DynamicResource BtnSecondaryBg}" Foreground="{DynamicResource TextPrimary}" CornerRadius="4"/>
                                                         <TextBlock Text="{Binding Cantidad, StringFormat='{}{0:0.###}'}"
-                                                                   Width="32" TextAlignment="Center" VerticalAlignment="Center"
+                                                                   FontFamily="{StaticResource MonoFont}"
+                                                                   Width="36" TextAlignment="Center" VerticalAlignment="Center"
                                                                    Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold"/>
                                                         <Button Content="+"
                                                                 Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SumarCantidadCommand}"
@@ -400,6 +419,7 @@
                                                     </StackPanel>
 
                                                     <TextBlock Grid.Column="2" Text="{Binding PrecioUnitario, StringFormat='${0:N2}'}"
+                                                               FontFamily="{StaticResource MonoFont}"
                                                                VerticalAlignment="Center" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Right"/>
                                                     <TextBox Grid.Column="3" Text="{Binding DescuentoTexto}"
                                                              Height="28" FontSize="12" Padding="6,2"
@@ -424,7 +444,7 @@
                 </Grid>
 
                 <!-- Derecha: resumen y cobro -->
-                <Border Grid.Column="1" Background="{DynamicResource BgSurface}" CornerRadius="10" Padding="20">
+                <Border Grid.Column="1" Classes="card" Padding="20">
                     <Grid RowDefinitions="Auto,*,Auto" RowSpacing="16">
                         <TextBlock Grid.Row="0" Text="Resumen de Venta"
                                    FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
@@ -450,11 +470,22 @@
                                     </StackPanel>
                                 </Grid>
 
-                                <Border Background="{DynamicResource BgSurfaceAlt}" CornerRadius="8" Padding="12">
-                                    <StackPanel Spacing="2">
-                                        <TextBlock Text="TOTAL" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
-                                        <TextBlock Text="{Binding TotalVenta, StringFormat='${0:N2}'}" FontFamily="{StaticResource MonoFont}"
-                                                   FontSize="26" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"/>
+                                <Border Background="{DynamicResource BgSurfaceAlt}"
+                                        BorderBrush="{DynamicResource AccentPrimary}" BorderThickness="1.5"
+                                        CornerRadius="10" Padding="16,14">
+                                    <StackPanel Spacing="4">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Text="TOTAL A COBRAR" FontSize="11" FontWeight="SemiBold"
+                                                       LetterSpacing="1" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding SubtotalVenta, StringFormat='Subt. ${0:N2}'}"
+                                                       FontFamily="{StaticResource MonoFont}" FontSize="11"
+                                                       Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <TextBlock Text="{Binding TotalVenta, StringFormat='${0:N2}'}"
+                                                   FontFamily="{StaticResource MonoFont}"
+                                                   FontSize="34" FontWeight="Bold"
+                                                   HorizontalAlignment="Right"
+                                                   Foreground="{DynamicResource TextPrimary}"/>
                                     </StackPanel>
                                 </Border>
 
@@ -538,12 +569,12 @@
                                     <TextBox Text="{Binding MontoRecibidoTexto}"
                                              PlaceholderText="Ej: 10000"
                                              Height="32" VerticalContentAlignment="Center"/>
-                                    <Border Background="{DynamicResource SuccessBg}" CornerRadius="8" Padding="10" Margin="0,2,0,0">
+                                    <Border Background="{DynamicResource SuccessBg}" CornerRadius="8" Padding="12,10" Margin="0,4,0,0">
                                         <Grid ColumnDefinitions="*,Auto">
-                                            <TextBlock Text="VUELTO" FontSize="11" FontWeight="SemiBold"
+                                            <TextBlock Text="VUELTO" FontSize="12" FontWeight="SemiBold" LetterSpacing="0.5"
                                                        Foreground="{DynamicResource SuccessText}" VerticalAlignment="Center"/>
                                             <TextBlock Grid.Column="1" Text="{Binding Vuelto, StringFormat='${0:N2}'}" FontFamily="{StaticResource MonoFont}"
-                                                       FontSize="16" FontWeight="Bold" Foreground="{DynamicResource SuccessText}"/>
+                                                       FontSize="19" FontWeight="Bold" Foreground="{DynamicResource SuccessText}"/>
                                         </Grid>
                                     </Border>
                                 </StackPanel>
@@ -556,12 +587,11 @@
                                     HorizontalAlignment="Stretch"
                                     HorizontalContentAlignment="Center"
                                     VerticalContentAlignment="Center"
-                                    Height="46"
+                                    Height="52"
                                     Background="{DynamicResource AccentPrimary}" Foreground="White"
-                                    FontSize="16" FontWeight="SemiBold"
-                                    CornerRadius="8"/>
-                            <Button Content="Imprimir Último Ticket"
-                                    IsVisible="{Binding UltimaVentaId, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                    FontSize="17" FontWeight="Bold"
+                                    CornerRadius="10"/>
+                            <Button IsVisible="{Binding UltimaVentaId, Converter={x:Static ObjectConverters.IsNotNull}}"
                                     Command="{Binding ImprimirUltimoTicketCommand}"
                                     HorizontalAlignment="Stretch"
                                     HorizontalContentAlignment="Center"
@@ -569,16 +599,53 @@
                                     Height="34"
                                     Background="{DynamicResource AccentPrimary}" Foreground="White"
                                     FontSize="12" FontWeight="SemiBold"
-                                    CornerRadius="6"/>
+                                    CornerRadius="6">
+                                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                                    <PathIcon Data="{StaticResource IconPrinter}" Width="15" Height="15"/>
+                                    <TextBlock Text="Imprimir Último Ticket" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
                         </StackPanel>
                     </Grid>
                 </Border>
             </Grid>
 
-            <!-- Barra de estado inferior -->
-            <Border Grid.Row="1" Background="{DynamicResource BgSurface}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,1,0,0" Padding="20,8"
-                    IsVisible="{Binding MensajeEstado, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                <TextBlock Text="{Binding MensajeEstado}" FontSize="13" Foreground="{DynamicResource TextPrimary}"/>
+            <!-- Barra inferior fija: atajos de teclado + estado -->
+            <Border Grid.Row="1" Background="{DynamicResource BgSurface}"
+                    BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,1,0,0"
+                    Padding="20,7">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <Border Classes="keycap">
+                                <TextBlock Text="F2" FontFamily="{StaticResource MonoFont}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                            </Border>
+                            <TextBlock Text="Buscar" FontSize="11" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <Border Classes="keycap">
+                                <TextBlock Text="F8" FontFamily="{StaticResource MonoFont}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                            </Border>
+                            <TextBlock Text="Cobrar" FontSize="11" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <Border Classes="keycap">
+                                <TextBlock Text="Ctrl+B" FontFamily="{StaticResource MonoFont}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                            </Border>
+                            <TextBlock Text="Panel" FontSize="11" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding MensajeEstado}"
+                               IsVisible="{Binding MensajeEstado, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                               FontSize="12" FontWeight="Medium"
+                               Foreground="{DynamicResource TextPrimary}"
+                               HorizontalAlignment="Right" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis"/>
+                </Grid>
             </Border>
             </Grid>
 

@@ -485,6 +485,7 @@ public partial class MainWindowViewModel : ViewModelBase
         EstaAutenticado = false;
         EsAdmin = false;
         CerrarTodosLosModales();
+        _ventaIdempotencyKey = null;
         Carrito.Clear();
         PagosCombinados.Clear();
         TipoDescuentoSeleccionado = "$";
